@@ -67,7 +67,7 @@
     letter-spacing: 0.5px;
   }
 
-  input[type="file"], input[type="date"] { 
+  input[type="file"], input[type="date"], input[type="text"] { 
     width: 100%; 
     padding: 12px 14px; 
     margin-top: 6px; 
@@ -81,14 +81,111 @@
     transition: all 0.2s ease;
   }
 
-  input[type="file"]:hover, input[type="date"]:hover {
+  input[type="file"]:hover, input[type="date"]:hover, input[type="text"]:hover {
     border-color: #3b5285;
   }
 
-  input[type="file"]:focus, input[type="date"]:focus {
+  input[type="file"]:focus, input[type="date"]:focus, input[type="text"]:focus {
     outline: none;
     border-color: var(--primary);
     box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+
+  /* CS SEARCH BAR STYLING */
+  .cs-search-wrapper {
+    margin-top: 22px;
+    padding: 16px;
+    background: rgba(0, 255, 208, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+  }
+  .cs-search-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .cs-search-row input {
+    margin: 0;
+    flex: 1;
+    border-color: #334875;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    letter-spacing: 0.5px;
+  }
+  #clearSearchBtn {
+    flex: none;
+    width: auto;
+    padding: 12px 16px;
+    background: #1e294b;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    box-shadow: none;
+  }
+  #clearSearchBtn:hover {
+    background: #283661;
+    color: white;
+    box-shadow: none;
+  }
+  #csSearchResults {
+    margin-top: 10px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .search-hit-card {
+    background: #0d1322;
+    border: 1px solid rgba(0, 255, 208, 0.35);
+    border-left: 4px solid var(--primary);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .search-hit-card:hover {
+    background: rgba(0, 255, 208, 0.08);
+    transform: translateX(3px);
+  }
+  .hit-date-badge {
+    background: var(--primary);
+    color: #040d21;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-family: ui-monospace, monospace;
+  }
+  .hit-etd-badge {
+    background: rgba(0, 112, 255, 0.2);
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-family: ui-monospace, monospace;
+  }
+  .hit-eta-badge {
+    background: rgba(255, 170, 0, 0.16);
+    border: 1px solid #f59e0b;
+    color: #fcd34d;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-family: ui-monospace, monospace;
+  }
+  .hit-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .hit-meta b {
+    color: var(--text-main);
   }
 
   .buttons { display: flex; gap: 14px; margin-top: 20px; }
@@ -214,7 +311,7 @@
   }
 
   #logPanel { 
-    margin-top: 24px; 
+    margin-top: 20px; 
     border-radius: 10px; 
     overflow: hidden; 
     border: 1px solid var(--border-color); 
@@ -304,7 +401,7 @@
     color: var(--text-main);
     border: 1px solid var(--border-color);
     padding: 24px;
-    width: 650px;
+    width: 880px;
   }
 
   .vtsBtn, .copyBtn, .shiftBtn { 
@@ -374,6 +471,7 @@
     border-radius: 8px;
     padding: 12px;
     margin-top: 12px;
+    overflow-x: auto;
   }
   .batch-header {
     font-weight: bold;
@@ -386,12 +484,13 @@
   table.detail-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   table.detail-table th, table.detail-table td {
     border: 1px solid var(--border-color);
-    padding: 8px 10px;
+    padding: 7px 9px;
     text-align: left;
+    white-space: nowrap;
   }
   table.detail-table th {
     background-color: #0d1322;
@@ -454,17 +553,17 @@
 
   <div id="standardInput">
     <label>Upload Excel File(s)</label>
-    <input id="file" type="file" accept=".xls,.xlsx" multiple>
+    <input id="file" type="file" accept=".xls,.xlsx,.xlsm" multiple>
   </div>
 
   <div id="comparisonArea" class="comparison-area">
     <div>
       <label style="color:var(--primary);">[NEW] Left Upload (Latest)</label>
-      <input id="fileNew" type="file" accept=".xls,.xlsx">
+      <input id="fileNew" type="file" accept=".xls,.xlsx,.xlsm">
     </div>
     <div>
       <label style="color:#ffaa00;">[OLD] Right Upload (Previous)</label>
-      <input id="fileOld" type="file" accept=".xls,.xlsx">
+      <input id="fileOld" type="file" accept=".xls,.xlsx,.xlsm">
     </div>
   </div>
 
@@ -481,6 +580,16 @@
 
   <div class="progress-container"><div id="progress-bar" class="progress-bar">0%</div></div>
 
+  <!-- C/S NO. SEARCH BAR -->
+  <div class="cs-search-wrapper">
+    <label style="margin-top:0; color:var(--primary);">🔍 Search C/S No. (Check Date, ETD MMPC MP & ETA Dealer)</label>
+    <div class="cs-search-row">
+      <input id="csSearchInput" type="text" placeholder="Type C/S No. here (e.g., NK1234)..." oninput="searchCSNumber()">
+      <button id="clearSearchBtn" type="button" onclick="clearCSSearch()">Clear</button>
+    </div>
+    <div id="csSearchResults"></div>
+  </div>
+
   <div id="logPanel">
     <div id="logTitle">SYSTEM STATUS REPORT (SPLIT VIEW)</div>
     <div id="logOutput">Ready.</div>
@@ -495,14 +604,11 @@
   <div id="subModalBox">
     <button onclick="document.getElementById('subModalBg').style.display='none'" style="position:absolute; top:16px; right:16px; background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; width:auto;">Close</button>
     
-    <!-- Title and Model Summary Header Container -->
     <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 70px; gap: 12px; flex-wrap: wrap;">
       <div>
         <h3 id="subModalTitle" style="margin:0; color:var(--primary); font-size:18px;">Breakdown Details</h3>
         <p id="subModalSubtitle" style="font-size: 13px; color: var(--text-muted); margin: 4px 0 0 0;"></p>
       </div>
-      
-      <!-- Container para sa Model Description Summary Badges -->
       <div id="subModalHeaderSummary" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 350px;"></div>
     </div>
 
@@ -540,7 +646,8 @@ if(typeof emailjs !== 'undefined') {
 /* --- GLOBAL STATE --- */
 let isCompareMode = false;
 let storedData = {};
-let fileSnapshots = [null, null]; // [0]=Old, [1]=New
+let csIndex = [];
+let fileSnapshots = [null, null];
 let processedWB = null;
 
 function toggleComparison() {
@@ -594,8 +701,8 @@ const makeSheetNameFromDate = dt => { return `${String(dt.getMonth()+1).padStart
 
 const getSupplier = (r) => {
   if(!r) return 'Unknown';
-  let colX = (r[23] || '').toString().toUpperCase(); // Column X (r[23])
-  let colY = (r[24] || '').toString().toUpperCase(); // Column Y (r[24])
+  let colX = (r[23] || '').toString().toUpperCase();
+  let colY = (r[24] || '').toString().toUpperCase();
 
   if(colX.includes('ASIA')) return 'BIPI';
   if(colY.includes('MERIDIAN')) return 'CY8';
@@ -603,6 +710,99 @@ const getSupplier = (r) => {
   if(colY === 'MNL') return '2GO MANILA';
   return (r[24] || r[3] || 'Unknown');
 };
+
+function findHeaderColIndex(headers, targetLabels) {
+  if (!Array.isArray(headers)) return -1;
+  const targets = (Array.isArray(targetLabels) ? targetLabels : [targetLabels])
+    .map(t => String(t).replace(/\s+/g, ' ').trim().toUpperCase());
+
+  for (let r = 0; r < headers.length; r++) {
+    const row = headers[r] || [];
+    for (let c = 0; c < row.length; c++) {
+      const cellText = String(row[c] || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      if (!cellText) continue;
+      if (targets.some(t => cellText === t || cellText.includes(t))) {
+        return c;
+      }
+    }
+  }
+  return -1;
+}
+
+function getFormattedDateCell(row, colIdx, fallbackIndices = []) {
+  let rawVal = '';
+  if (colIdx >= 0 && row[colIdx] !== undefined && row[colIdx] !== '') {
+    rawVal = row[colIdx];
+  } else {
+    for (const fi of fallbackIndices) {
+      if (row[fi] !== undefined && row[fi] !== '') {
+        rawVal = row[fi];
+        break;
+      }
+    }
+  }
+  if (rawVal === '' || rawVal == null) return '-';
+  const formatted = forceDateText(rawVal);
+  return String(formatted).trim() !== '' ? String(formatted).trim() : '-';
+}
+
+/* --- C/S NO. SEARCH FUNCTIONS --- */
+function searchCSNumber() {
+  const rawQuery = document.getElementById('csSearchInput').value.trim().toUpperCase();
+  const resultsBox = document.getElementById('csSearchResults');
+
+  if (!rawQuery) {
+    resultsBox.style.display = 'none';
+    resultsBox.innerHTML = '';
+    return;
+  }
+
+  resultsBox.style.display = 'flex';
+
+  if (csIndex.length === 0) {
+    resultsBox.innerHTML = `<div style="color:#ffaa00; font-size:13px; padding:6px;">⚠️ Please upload file(s) and click <b>Run Process</b> first before searching.</div>`;
+    return;
+  }
+
+  const terms = rawQuery.split(/[\s,;]+/).filter(Boolean);
+  const matches = csIndex.filter(item => terms.some(t => item.csNoUpper.includes(t)));
+
+  if (matches.length === 0) {
+    resultsBox.innerHTML = `<div style="color:#f87171; font-size:13px; padding:6px;">❌ No matching C/S No. found for "<b>${rawQuery}</b>" within the selected date range.</div>`;
+    return;
+  }
+
+  let html = '';
+  matches.slice(0, 30).forEach(m => {
+    html += `
+      <div class="search-hit-card" onclick="showDetails('${m.sn}')" title="Click to open ${m.sn} summary">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="hit-date-badge">📅 ${m.dateLabel}</span>
+          <span style="font-weight:700; color:var(--primary); font-family:monospace; font-size:14px;">${m.csNo}</span>
+          <span class="hit-etd-badge">🕒 ETD MMPC MP: ${m.etdMmpcMp}</span>
+          <span class="hit-eta-badge">🏁 ETA Dealer: ${m.etaDealer}</span>
+          <span style="font-size:12px; color:#94a3b8;">(${m.fileLabel})</span>
+        </div>
+        <div class="hit-meta">
+          Batch: <b>${m.batch}</b> | Sup: <b>${m.supplier}</b> | Yard: <b>${m.stockyard}</b> | Dest: <b>${m.destName}</b> | Model: <b>${m.modelDesc}</b>
+        </div>
+      </div>
+    `;
+  });
+
+  if (matches.length > 30) {
+    html += `<div style="color:var(--text-muted); font-size:12px; text-align:center;">Showing first 30 of ${matches.length} matches...</div>`;
+  }
+
+  resultsBox.innerHTML = html;
+}
+
+function clearCSSearch() {
+  document.getElementById('csSearchInput').value = '';
+  const resultsBox = document.getElementById('csSearchResults');
+  resultsBox.style.display = 'none';
+  resultsBox.innerHTML = '';
+}
 
 /* --- MAIN PROCESS --- */
 document.getElementById('run').addEventListener('click', async () => {
@@ -628,6 +828,7 @@ document.getElementById('run').addEventListener('click', async () => {
   logEl.innerHTML = '';
   processedWB = XLSX.utils.book_new();
   storedData = {};
+  csIndex = [];
   fileSnapshots = [null, null];
 
   for (let f = 0; f < files.length; f++) {
@@ -644,6 +845,8 @@ document.getElementById('run').addEventListener('click', async () => {
       const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
       const headers = rows.slice(0, 4);
       const body = rows.slice(4);
+      const etdColIdx = findHeaderColIndex(headers, ['ETD MMPC MP', 'ETD MMPC']);
+      const etaColIdx = findHeaderColIndex(headers, ['ETA DEALER', 'ETA TO DEALER']);
 
       let batchGroups = {};
       body.forEach(r => {
@@ -676,7 +879,6 @@ document.getElementById('run').addEventListener('click', async () => {
         }
       });
 
-      // Storage for Comparison
       if(fileObj.type === 'NEW') fileSnapshots[1] = { dateMap };
       if(fileObj.type === 'OLD') fileSnapshots[0] = { dateMap };
 
@@ -684,6 +886,7 @@ document.getElementById('run').addEventListener('click', async () => {
         const entry = dateMap[dk];
         let allRows = [...headers];
         const sortedKeys = Object.keys(entry.batches).sort((a,b) => entry.batches[a].minDate - entry.batches[b].minDate);
+        const sn = dk + (files.length > 1 ? (`(${f})`) : "");
 
         let unitCount = 0;
         sortedKeys.forEach(q => {
@@ -693,12 +896,39 @@ document.getElementById('run').addEventListener('click', async () => {
             [1,18,19,20,31,32,33].forEach(ci=>rc[ci]=forceDateText(rc[ci]));
             allRows.push(rc);
             unitCount++;
+
+            const etdVal = getFormattedDateCell(rc, etdColIdx, [19, 18]);
+            const etaVal = getFormattedDateCell(rc, etaColIdx, [20, 31, 32]);
+
+            const csVal = String(rc[8] || rc[12] || '').trim();
+            if (csVal) {
+              csIndex.push({
+                csNo: csVal,
+                csNoUpper: csVal.toUpperCase(),
+                dateLabel: dk,
+                etdMmpcMp: etdVal,
+                etaDealer: etaVal,
+                sn: sn,
+                fileLabel: fileLabel,
+                batch: q,
+                supplier: getSupplier(rc),
+                stockyard: rc[6] || '-',
+                destName: rc[3] || '-',
+                modelDesc: rc[11] || rc[10] || '-'
+              });
+            }
           });
         });
 
-        const sn = dk + (files.length > 1 ? (`(${f})`) : "");
         XLSX.utils.book_append_sheet(processedWB, XLSX.utils.aoa_to_sheet(allRows), sn.substring(0,31));
-        storedData[sn] = { batches: entry.batches, realDate: entry.realDate, sortedKeys, allRows };
+        storedData[sn] = {
+          batches: entry.batches,
+          realDate: entry.realDate,
+          sortedKeys,
+          allRows,
+          etdColIdx,
+          etaColIdx
+        };
         
         currentCol.innerHTML += `<span class="logClickable" onclick="showDetails('${sn}')">${dk} = ${sortedKeys.length} / ${unitCount}</span>`;
       });
@@ -709,11 +939,24 @@ document.getElementById('run').addEventListener('click', async () => {
   }
   btnRun.disabled = false; btnRun.classList.remove('running'); btnRun.textContent = 'Run Process';
   document.getElementById('download').disabled = false;
+
+  if (document.getElementById('csSearchInput').value.trim() !== '') {
+    searchCSNumber();
+  }
+});
+
+/* --- DOWNLOAD REPORT --- */
+document.getElementById('download').addEventListener('click', () => {
+  if(!processedWB || !processedWB.SheetNames.length) return alert('No report generated.');
+  const sv = document.getElementById('start').value;
+  const ev = document.getElementById('end').value;
+  XLSX.writeFile(processedWB, `MCLOGI_Export_${sv}_to_${ev}.xlsx`);
 });
 
 /* --- MODAL DISPLAY --- */
 function showDetails(sn){
   const info = storedData[sn];
+  if(!info) return;
   const bodyRows = info.allRows.slice(4);
   let groups = {}, exportCounts = {};
   
@@ -795,17 +1038,16 @@ function showShiftDetails(sn) {
     </div>`;
 }
 
-/* --- FIXED BATCH BREAKDOWN SUB-MODAL LOGIC (EXACT TRIP MATCHING) --- */
+/* --- FIXED BATCH BREAKDOWN SUB-MODAL LOGIC (EXACT TRIP MATCHING + ETD & ETA) --- */
 function showBatchBreakdown(sn, supplierQuery) {
   const info = storedData[sn];
   if(!info) return;
 
   const bodyRows = info.allRows.slice(4);
-  
-  // 1. Unang alamin kung aling BATCH KEYS lang ang eksaktong tumutugma sa supplierQuery
+  const etdColIdx = info.etdColIdx ?? findHeaderColIndex(info.allRows.slice(0, 4), ['ETD MMPC MP', 'ETD MMPC']);
+  const etaColIdx = info.etaColIdx ?? findHeaderColIndex(info.allRows.slice(0, 4), ['ETA DEALER', 'ETA TO DEALER']);
+
   let matchingBatchKeys = new Set();
-  
-  // I-group muna bawat batch key para malaman ang buong Supplier string nito
   let tempBatchMap = {};
   let currentBatch = "";
 
@@ -825,7 +1067,6 @@ function showBatchBreakdown(sn, supplierQuery) {
     }
   });
 
-  // Hanapin ang batch keys kung saan ang pinagsama-samang supplier string ay katulad ng supplierQuery
   Object.keys(tempBatchMap).forEach(bKey => {
     const fullSupString = [...tempBatchMap[bKey]].sort().join(" / ");
     if(fullSupString === supplierQuery) {
@@ -833,7 +1074,6 @@ function showBatchBreakdown(sn, supplierQuery) {
     }
   });
 
-  // 2. Kunin lang ang mga rows na kasama sa mga na-filter na BATCH KEYS
   let matchedRows = [];
   currentBatch = "";
 
@@ -849,10 +1089,12 @@ function showBatchBreakdown(sn, supplierQuery) {
     if(matchingBatchKeys.has(currentBatch)) {
       matchedRows.push({
         batch: `BATCH: ${currentBatch}`,
-        destName: row[3] || '-',               
-        stockyard: row[6] || '-',              
-        csNo: row[8] || row[12] || '-',         
-        modelDesc: row[11] || row[10] || '-'    
+        destName: row[3] || '-',
+        stockyard: row[6] || '-',
+        csNo: row[8] || row[12] || '-',
+        modelDesc: row[11] || row[10] || '-',
+        etdMmpcMp: getFormattedDateCell(row, etdColIdx, [19, 18]),
+        etaDealer: getFormattedDateCell(row, etaColIdx, [20, 31, 32])
       });
     }
   });
@@ -871,7 +1113,6 @@ function showBatchBreakdown(sn, supplierQuery) {
   document.getElementById('subModalTitle').innerText = supplierQuery;
   document.getElementById('subModalSubtitle').innerText = `Total Units: ${matchedRows.length}`;
   
-  // Lilinisin ang Model Badges para sa Batch Breakdown view
   const headerContainer = document.getElementById('subModalHeaderSummary');
   if (headerContainer) headerContainer.innerHTML = '';
 
@@ -887,6 +1128,8 @@ function showBatchBreakdown(sn, supplierQuery) {
               <th>Vehicle Stockyard</th>
               <th>C/S No.</th>
               <th>Model Description</th>
+              <th>ETD MMPC MP</th>
+              <th>ETA Dealer</th>
             </tr>
           </thead>
           <tbody>
@@ -899,6 +1142,8 @@ function showBatchBreakdown(sn, supplierQuery) {
           <td>${unit.stockyard}</td>
           <td>${unit.csNo}</td>
           <td>${unit.modelDesc}</td>
+          <td>${unit.etdMmpcMp}</td>
+          <td>${unit.etaDealer}</td>
         </tr>
       `;
     });
@@ -914,7 +1159,7 @@ function showBatchBreakdown(sn, supplierQuery) {
   document.getElementById('subModalBg').style.display = 'flex';
 }
 
-/* --- BUYOFF BREAKDOWN SUB-MODAL LOGIC (DEALER & HEADER MODEL SUMMARY) --- */
+/* --- BUYOFF BREAKDOWN SUB-MODAL LOGIC --- */
 function showBuyoffBreakdown(sn, yardName) {
   const info = storedData[sn];
   if(!info) return;
@@ -929,35 +1174,25 @@ function showBuyoffBreakdown(sn, yardName) {
     const colA = String(row[0] || '').trim();
     if(colA.startsWith('BATCH:')) return;
 
-    const rowYard = String(row[6] || '').trim(); // Column G / Vehicle Stockyard
+    const rowYard = String(row[6] || '').trim();
     
     if(rowYard === yardName) {
-      const destName = String(row[3] || 'UNKNOWN').trim(); // Column D / Dest Name
-      const modelDesc = String(row[11] || 'N/A').trim();  // Column L / Model Description (Index 11)
+      const destName = String(row[3] || 'UNKNOWN').trim();
+      const modelDesc = String(row[11] || 'N/A').trim();
       
-      // 1. Group Dealers & Units
       dealerData[destName] = (dealerData[destName] || 0) + 1;
       totalUnits++;
 
-      // 2. Main Model Extraction Logic (e.g., Xpander GLS -> Xpander)
       let mainModel = 'OTHERS';
       const descUpper = modelDesc.toUpperCase();
 
-      if (descUpper.includes('XPANDER')) {
-        mainModel = 'Xpander';
-      } else if (descUpper.includes('MONTERO') || descUpper.includes('MONTERO SPT')) {
-        mainModel = 'Montero';
-      } else if (descUpper.includes('MIRAGE')) {
-        mainModel = 'Mirage';
-      } else if (descUpper.includes('DESTINATOR')) {
-        mainModel = 'Destinator';
-      } else if (descUpper.includes('L300')) {
-        mainModel = 'L300';
-      } else if (descUpper.includes('TRITON') || descUpper.includes('STRADA')) {
-        mainModel = 'Triton/Strada';
-      } else if (modelDesc !== 'N/A' && modelDesc !== '') {
-        mainModel = modelDesc.split(' ')[0];
-      }
+      if (descUpper.includes('XPANDER')) mainModel = 'Xpander';
+      else if (descUpper.includes('MONTERO')) mainModel = 'Montero';
+      else if (descUpper.includes('MIRAGE')) mainModel = 'Mirage';
+      else if (descUpper.includes('DESTINATOR')) mainModel = 'Destinator';
+      else if (descUpper.includes('L300')) mainModel = 'L300';
+      else if (descUpper.includes('TRITON') || descUpper.includes('STRADA')) mainModel = 'Triton/Strada';
+      else if (modelDesc !== 'N/A' && modelDesc !== '') mainModel = modelDesc.split(' ')[0];
 
       modelSummary[mainModel] = (modelSummary[mainModel] || 0) + 1;
     }
@@ -966,155 +1201,98 @@ function showBuyoffBreakdown(sn, yardName) {
   document.getElementById('subModalTitle').innerText = yardName;
   document.getElementById('subModalSubtitle').innerText = `Total Units: ${totalUnits}`;
 
-  // I-render ang Model Badges sa Header Container
   const headerContainer = document.getElementById('subModalHeaderSummary');
   if (headerContainer) {
     let badgesHtml = '';
-    const sortedModels = Object.keys(modelSummary).sort((a, b) => modelSummary[b] - modelSummary[a]);
-    
-    sortedModels.forEach(m => {
+    Object.keys(modelSummary).sort((a, b) => modelSummary[b] - modelSummary[a]).forEach(m => {
       badgesHtml += `
-        <span style="
-          background: rgba(0, 255, 208, 0.1); 
-          border: 1px solid var(--primary); 
-          color: var(--primary); 
-          padding: 4px 10px; 
-          border-radius: 20px; 
-          font-size: 12px; 
-          font-weight: 600;
-          white-space: nowrap;
-        ">
-          ${m} - <b>${modelSummary[m]}</b>
-        </span>`;
+        <span style="background: rgba(0, 255, 208, 0.12); border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+          ${m}: ${modelSummary[m]}
+        </span>
+      `;
     });
-
     headerContainer.innerHTML = badgesHtml;
   }
 
-  // Dealer Table Generation
-  let html = `
-    <div class="batch-card">
-      <div class="batch-header">DEALER SUMMARY BREAKDOWN</div>
-      <table class="detail-table">
-        <thead>
-          <tr>
-            <th>Dealer (Dest Name)</th>
-            <th style="text-align: right; width: 120px;">Unit Count</th>
-          </tr>
-        </thead>
-        <tbody>
-  `;
+  let bodyHtml = `<div class="batch-card"><table class="detail-table"><thead><tr><th>Dealer / Dest Name</th><th>Units</th></tr></thead><tbody>`;
+  Object.keys(dealerData).sort((a,b) => dealerData[b] - dealerData[a]).forEach(d => {
+    bodyHtml += `<tr><td>${d}</td><td><b>${dealerData[d]}</b></td></tr>`;
+  });
+  bodyHtml += `</tbody></table></div>`;
 
-  const sortedDealers = Object.keys(dealerData).sort((a, b) => dealerData[b] - dealerData[a]);
-
-  if(sortedDealers.length === 0) {
-    html += `<tr><td colspan="2" style="text-align:center;">No units found for this stockyard.</td></tr>`;
-  } else {
-    sortedDealers.forEach(dealer => {
-      html += `
-        <tr>
-          <td style="font-weight: 600; color: #f1f5f9;">${dealer}</td>
-          <td style="text-align: right; font-weight: bold; color: var(--primary);">${dealerData[dealer]}</td>
-        </tr>`;
-    });
-  }
-
-  html += `
-        </tbody>
-      </table>
-    </div>
-  `;
-
-  document.getElementById('subModalBody').innerHTML = html;
+  document.getElementById('subModalBody').innerHTML = bodyHtml;
   document.getElementById('subModalBg').style.display = 'flex';
 }
 
-/* --- COMPARISON LOGIC --- */
-document.getElementById('changesBtn').addEventListener('click', () => {
-  const oldM = fileSnapshots[0]?.dateMap, newM = fileSnapshots[1]?.dateMap;
-  if(!oldM || !newM) return alert("Run both NEW and OLD files first.");
-
-  const allDates = Array.from(new Set([...Object.keys(oldM), ...Object.keys(newM)])).sort();
-  let html = `<h3 style="margin-top:0; font-size:18px;">Changes Comparison Report</h3><hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">`;
-
-  allDates.forEach(dk => {
-    const sum = (d) => {
-      if(!d || !d[dk]) return {};
-      let s = {};
-      Object.keys(d[dk].batches).forEach(q => {
-        let sup = getSupplier(d[dk].batches[q].items[0].row);
-        if(!s[sup]) s[sup] = { t:0, u:0 };
-        s[sup].t++; s[sup].u += d[dk].batches[q].items.length;
-      });
-      return s;
-    };
-    const sO = sum(oldM), sN = sum(newM);
-    let diffFound = false;
-    const allSups = new Set([...Object.keys(sO), ...Object.keys(sN)]);
-    allSups.forEach(sup => { if(JSON.stringify(sO[sup]) !== JSON.stringify(sN[sup])) diffFound = true; });
-
-    if(diffFound) {
-      html += `<div style="margin-bottom:16px; border:1px solid #e2e8f0; padding:12px; border-radius:8px; background:#f8fafc;">
-                <b style="color:#0284c7; font-size:14px;">${dk}</b>
-                <table class="diff-table">
-                  <tr><th>Supplier</th><th>Old</th><th>New</th><th>Diff</th></tr>`;
-      allSups.forEach(sup => {
-        const o = sO[sup] || {t:0, u:0}, n = sN[sup] || {t:0, u:0};
-        if(JSON.stringify(o) !== JSON.stringify(n)) {
-          const dt = n.t - o.t, du = n.u - o.u;
-          html += `<tr>
-                    <td><b>${sup}</b></td>
-                    <td>${o.t}T / ${o.u}U</td>
-                    <td>${n.t}T / ${n.u}U</td>
-                    <td style="font-weight:bold; color:${du>0?'#16a34a':(du<0?'#dc2626':'#0f172a')}">${dt}T / ${du}U</td>
-                   </tr>`;
-        }
-      });
-      html += `</table></div>`;
-    }
-  });
-  document.getElementById("modalBox").innerHTML = html || '<div style="text-align:center; padding:20px; color:#64748b;">No changes found between files.</div>';
-  document.getElementById("modalBg").style.display = 'flex';
-});
-
-/* --- UTILS & GAME --- */
-async function copyModalToClipboard() {
-  const btn = document.getElementById('copyBtn');
+/* --- COPY MODAL IMAGE --- */
+function copyModalToClipboard() {
   const area = document.getElementById('captureArea');
-  btn.innerText = "Processing...";
-  try {
-    const canvas = await html2canvas(area, { scale: 2 });
-    canvas.toBlob(async blob => {
-      await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
-      btn.innerText = "👍 COPIED";
-      setTimeout(() => btn.innerText = "📋 COPY IMAGE", 2000);
+  const btn = document.getElementById('copyBtn');
+  if (!area) return;
+  btn.innerText = 'Copying...';
+  html2canvas(area, { scale: 2 }).then(canvas => {
+    canvas.toBlob(blob => {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
+        btn.innerText = '✅ COPIED!';
+        setTimeout(() => btn.innerText = '📋 COPY IMAGE', 2000);
+      });
     });
-  } catch(err) {
-    btn.innerText = "❌ ERROR";
-    setTimeout(() => btn.innerText = "📋 COPY IMAGE", 2000);
-  }
+  });
 }
 
-document.getElementById('download').addEventListener('click', () => XLSX.writeFile(processedWB, "MCLOGI_Export.xlsx"));
+/* --- VIEW CHANGES (COMPARISON) --- */
+document.getElementById('changesBtn').addEventListener('click', () => {
+  if (!fileSnapshots[0] || !fileSnapshots[1]) return alert('Please upload both NEW and OLD files and click Run Process.');
+  const oldMap = fileSnapshots[0].dateMap;
+  const newMap = fileSnapshots[1].dateMap;
+  const allDates = Array.from(new Set([...Object.keys(oldMap), ...Object.keys(newMap)])).sort();
 
-function openGame() { document.getElementById('gameModalBg').style.display = 'flex'; }
+  let html = `<div style="padding:10px;"><h3 style="margin-top:0; color:#0284c7;">Comparison Summary (OLD vs NEW)</h3>`;
+  html += `<table class="diff-table"><thead><tr><th>Date</th><th>OLD (Trips / Units)</th><th>NEW (Trips / Units)</th><th>Diff</th></tr></thead><tbody>`;
+
+  allDates.forEach(dk => {
+    const oBatches = oldMap[dk] ? Object.keys(oldMap[dk].batches) : [];
+    const nBatches = newMap[dk] ? Object.keys(newMap[dk].batches) : [];
+    const oUnits = oBatches.reduce((sum, q) => sum + oldMap[dk].batches[q].items.length, 0);
+    const nUnits = nBatches.reduce((sum, q) => sum + newMap[dk].batches[q].items.length, 0);
+    const diffU = nUnits - oUnits;
+    const diffStr = diffU > 0 ? `<span style="color:green;font-weight:bold;">+${diffU}</span>` : (diffU < 0 ? `<span style="color:red;font-weight:bold;">${diffU}</span>` : '0');
+    html += `<tr><td><b>${dk}</b></td><td>${oBatches.length} / ${oUnits}</td><td>${nBatches.length} / ${nUnits}</td><td>${diffStr}</td></tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalBg').style.display = 'flex';
+});
+
+/* --- MINI GAME --- */
+function openGame() {
+  document.getElementById('gameModalBg').style.display = 'flex';
+}
 function spinSlot() {
-    const cells = document.querySelectorAll('.slot-cell');
-    const msg = document.getElementById('gameMsg');
-    let count = 0;
-    const cars = [{icon:'🚗',name:'Mirage'},{icon:'🚙',name:'Xpander'},{icon:'🚘',name:'Montero'},{icon:'⭐',name:'WILD'}];
-    msg.innerText = "Spinning...";
-    const inv = setInterval(() => {
-        cells.forEach(c => {
-            const p = cars[Math.floor(Math.random()*cars.length)];
-            c.innerHTML = `${p.icon}<div class="car-label">${p.name}</div>`;
-        });
-        if(++count > 15){
-            clearInterval(inv);
-            const res = Array.from(cells).map(c => c.innerText.split('\n')[0]);
-            msg.innerText = (res[3]==res[4] && res[4]==res[5]) ? "🎉 JACKPOT! 🎉" : "Try Again!";
-        }
-    }, 70);
+  const cars = [
+    { icon: '🚗', name: 'Mirage' },
+    { icon: '🚙', name: 'Xpander' },
+    { icon: '🛻', name: 'Triton' },
+    { icon: '🏎️', name: 'Montero' },
+    { icon: '⭐', name: 'WILD' }
+  ];
+  const cells = document.querySelectorAll('#slot-grid .slot-cell');
+  let picks = [];
+  cells.forEach(c => {
+    const pick = cars[Math.floor(Math.random() * cars.length)];
+    picks.push(pick.name);
+    c.innerHTML = `${pick.icon}<div class="car-label">${pick.name}</div>`;
+  });
+  const midRow = [picks[3], picks[4], picks[5]];
+  const msg = document.getElementById('gameMsg');
+  if (midRow[0] === midRow[1] && midRow[1] === midRow[2]) {
+    msg.innerText = `🎉 JACKPOT! 3x ${midRow[0]}!`;
+    msg.style.color = '#00ffd0';
+  } else {
+    msg.innerText = 'Try Again!';
+    msg.style.color = 'white';
+  }
 }
 </script>
 </body>
