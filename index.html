@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"/>
 <title>Export Per Date - MCLOGI</title>
+<!-- Google AdSense Script -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3595791773346589"
+     crossorigin="anonymous"></script>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -701,14 +704,24 @@ const makeSheetNameFromDate = dt => { return `${String(dt.getMonth()+1).padStart
 
 const getSupplier = (r) => {
   if(!r) return 'Unknown';
-  let colX = (r[23] || '').toString().toUpperCase();
-  let colY = (r[24] || '').toString().toUpperCase();
+  const wxyzText = [r[22], r[23], r[24], r[25]]
+    .map(v => (v ?? '').toString().toUpperCase())
+    .join(' | ');
+  const rowText = r
+    .map(v => (v ?? '').toString().toUpperCase())
+    .join(' | ');
 
-  if(colX.includes('ASIA')) return 'BIPI';
-  if(colY.includes('MERIDIAN')) return 'CY8';
-  if(colY === 'BTG') return 'ATI';
-  if(colY === 'MNL') return '2GO MANILA';
-  return (r[24] || r[3] || 'Unknown');
+  if (wxyzText.includes('AMTC')) return 'ATI';
+  if (wxyzText.includes('ORIENT')) return 'ATI';
+  if (wxyzText.includes('ASIA')) return 'BIPI';
+  if (wxyzText.includes('MERIDIAN')) return 'CY8';
+
+  if (rowText.includes('2GO')) {
+    if (rowText.includes('MNL')) return '2GO MANILA';
+    if (rowText.includes('BTG')) return 'ATI';
+  }
+
+  return (r[24] || r[23] || r[3] || 'Unknown');
 };
 
 function findHeaderColIndex(headers, targetLabels) {
@@ -1038,14 +1051,14 @@ function showShiftDetails(sn) {
     </div>`;
 }
 
-/* --- FIXED BATCH BREAKDOWN SUB-MODAL LOGIC (EXACT TRIP MATCHING + ETD & ETA) --- */
+/* --- FIXED BATCH BREAKDOWN SUB-MODAL LOGIC (EXACT TRIP MATCHING + ETD/ETA) --- */
 function showBatchBreakdown(sn, supplierQuery) {
   const info = storedData[sn];
   if(!info) return;
 
   const bodyRows = info.allRows.slice(4);
-  const etdColIdx = info.etdColIdx ?? findHeaderColIndex(info.allRows.slice(0, 4), ['ETD MMPC MP', 'ETD MMPC']);
-  const etaColIdx = info.etaColIdx ?? findHeaderColIndex(info.allRows.slice(0, 4), ['ETA DEALER', 'ETA TO DEALER']);
+  const etdColIdx = info.etdColIdx ?? -1;
+  const etaColIdx = info.etaColIdx ?? -1;
 
   let matchingBatchKeys = new Set();
   let tempBatchMap = {};
@@ -1159,7 +1172,7 @@ function showBatchBreakdown(sn, supplierQuery) {
   document.getElementById('subModalBg').style.display = 'flex';
 }
 
-/* --- BUYOFF BREAKDOWN SUB-MODAL LOGIC --- */
+/* --- BUYOFF BREAKDOWN SUB-MODAL LOGIC (DEALER & HEADER MODEL SUMMARY) --- */
 function showBuyoffBreakdown(sn, yardName) {
   const info = storedData[sn];
   if(!info) return;
@@ -1186,13 +1199,21 @@ function showBuyoffBreakdown(sn, yardName) {
       let mainModel = 'OTHERS';
       const descUpper = modelDesc.toUpperCase();
 
-      if (descUpper.includes('XPANDER')) mainModel = 'Xpander';
-      else if (descUpper.includes('MONTERO')) mainModel = 'Montero';
-      else if (descUpper.includes('MIRAGE')) mainModel = 'Mirage';
-      else if (descUpper.includes('DESTINATOR')) mainModel = 'Destinator';
-      else if (descUpper.includes('L300')) mainModel = 'L300';
-      else if (descUpper.includes('TRITON') || descUpper.includes('STRADA')) mainModel = 'Triton/Strada';
-      else if (modelDesc !== 'N/A' && modelDesc !== '') mainModel = modelDesc.split(' ')[0];
+      if (descUpper.includes('XPANDER')) {
+        mainModel = 'Xpander';
+      } else if (descUpper.includes('MONTERO') || descUpper.includes('MONTERO SPT')) {
+        mainModel = 'Montero';
+      } else if (descUpper.includes('MIRAGE')) {
+        mainModel = 'Mirage';
+      } else if (descUpper.includes('DESTINATOR')) {
+        mainModel = 'Destinator';
+      } else if (descUpper.includes('L300')) {
+        mainModel = 'L300';
+      } else if (descUpper.includes('TRITON') || descUpper.includes('STRADA')) {
+        mainModel = 'Triton/Strada';
+      } else if (modelDesc !== 'N/A' && modelDesc !== '') {
+        mainModel = modelDesc.split(' ')[0];
+      }
 
       modelSummary[mainModel] = (modelSummary[mainModel] || 0) + 1;
     }
@@ -1204,95 +1225,148 @@ function showBuyoffBreakdown(sn, yardName) {
   const headerContainer = document.getElementById('subModalHeaderSummary');
   if (headerContainer) {
     let badgesHtml = '';
-    Object.keys(modelSummary).sort((a, b) => modelSummary[b] - modelSummary[a]).forEach(m => {
+    const sortedModels = Object.keys(modelSummary).sort((a, b) => modelSummary[b] - modelSummary[a]);
+    
+    sortedModels.forEach(m => {
       badgesHtml += `
-        <span style="background: rgba(0, 255, 208, 0.12); border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">
-          ${m}: ${modelSummary[m]}
-        </span>
-      `;
+        <span style="
+          background: rgba(0, 255, 208, 0.1); 
+          border: 1px solid var(--primary); 
+          color: var(--primary); 
+          padding: 4px 10px; 
+          border-radius: 20px; 
+          font-size: 12px; 
+          font-weight: 600;
+          white-space: nowrap;
+        ">
+          ${m} - <b>${modelSummary[m]}</b>
+        </span>`;
     });
+
     headerContainer.innerHTML = badgesHtml;
   }
 
-  let bodyHtml = `<div class="batch-card"><table class="detail-table"><thead><tr><th>Dealer / Dest Name</th><th>Units</th></tr></thead><tbody>`;
-  Object.keys(dealerData).sort((a,b) => dealerData[b] - dealerData[a]).forEach(d => {
-    bodyHtml += `<tr><td>${d}</td><td><b>${dealerData[d]}</b></td></tr>`;
-  });
-  bodyHtml += `</tbody></table></div>`;
+  let html = `
+    <div class="batch-card">
+      <div class="batch-header">DEALER SUMMARY BREAKDOWN</div>
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>Dealer (Dest Name)</th>
+            <th style="text-align: right; width: 120px;">Unit Count</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
 
-  document.getElementById('subModalBody').innerHTML = bodyHtml;
+  const sortedDealers = Object.keys(dealerData).sort((a, b) => dealerData[b] - dealerData[a]);
+
+  if(sortedDealers.length === 0) {
+    html += `<tr><td colspan="2" style="text-align:center;">No units found for this stockyard.</td></tr>`;
+  } else {
+    sortedDealers.forEach(dealer => {
+      html += `
+        <tr>
+          <td style="font-weight: 600; color: #f1f5f9;">${dealer}</td>
+          <td style="text-align: right; font-weight: bold; color: var(--primary);">${dealerData[dealer]}</td>
+        </tr>`;
+    });
+  }
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById('subModalBody').innerHTML = html;
   document.getElementById('subModalBg').style.display = 'flex';
 }
 
-/* --- COPY MODAL IMAGE --- */
-function copyModalToClipboard() {
-  const area = document.getElementById('captureArea');
-  const btn = document.getElementById('copyBtn');
-  if (!area) return;
-  btn.innerText = 'Copying...';
-  html2canvas(area, { scale: 2 }).then(canvas => {
-    canvas.toBlob(blob => {
-      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
-        btn.innerText = '✅ COPIED!';
-        setTimeout(() => btn.innerText = '📋 COPY IMAGE', 2000);
-      });
-    });
-  });
-}
-
-/* --- VIEW CHANGES (COMPARISON) --- */
+/* --- COMPARISON LOGIC (CHANGES COMPARISON REPORT) --- */
 document.getElementById('changesBtn').addEventListener('click', () => {
-  if (!fileSnapshots[0] || !fileSnapshots[1]) return alert('Please upload both NEW and OLD files and click Run Process.');
-  const oldMap = fileSnapshots[0].dateMap;
-  const newMap = fileSnapshots[1].dateMap;
-  const allDates = Array.from(new Set([...Object.keys(oldMap), ...Object.keys(newMap)])).sort();
+  const oldM = fileSnapshots[0]?.dateMap, newM = fileSnapshots[1]?.dateMap;
+  if(!oldM || !newM) return alert("Run both NEW and OLD files first.");
 
-  let html = `<div style="padding:10px;"><h3 style="margin-top:0; color:#0284c7;">Comparison Summary (OLD vs NEW)</h3>`;
-  html += `<table class="diff-table"><thead><tr><th>Date</th><th>OLD (Trips / Units)</th><th>NEW (Trips / Units)</th><th>Diff</th></tr></thead><tbody>`;
+  const allDates = Array.from(new Set([...Object.keys(oldM), ...Object.keys(newM)])).sort();
+  let html = `<h3 style="margin-top:0; font-size:18px;">Changes Comparison Report</h3><hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">`;
 
   allDates.forEach(dk => {
-    const oBatches = oldMap[dk] ? Object.keys(oldMap[dk].batches) : [];
-    const nBatches = newMap[dk] ? Object.keys(newMap[dk].batches) : [];
-    const oUnits = oBatches.reduce((sum, q) => sum + oldMap[dk].batches[q].items.length, 0);
-    const nUnits = nBatches.reduce((sum, q) => sum + newMap[dk].batches[q].items.length, 0);
-    const diffU = nUnits - oUnits;
-    const diffStr = diffU > 0 ? `<span style="color:green;font-weight:bold;">+${diffU}</span>` : (diffU < 0 ? `<span style="color:red;font-weight:bold;">${diffU}</span>` : '0');
-    html += `<tr><td><b>${dk}</b></td><td>${oBatches.length} / ${oUnits}</td><td>${nBatches.length} / ${nUnits}</td><td>${diffStr}</td></tr>`;
-  });
+    const sum = (d) => {
+      if(!d || !d[dk]) return {};
+      let s = {};
+      Object.keys(d[dk].batches).forEach(q => {
+        let sup = getSupplier(d[dk].batches[q].items[0].row);
+        if(!s[sup]) s[sup] = { t:0, u:0 };
+        s[sup].t++; s[sup].u += d[dk].batches[q].items.length;
+      });
+      return s;
+    };
+    const sO = sum(oldM), sN = sum(newM);
+    let diffFound = false;
+    const allSups = new Set([...Object.keys(sO), ...Object.keys(sN)]);
+    allSups.forEach(sup => { if(JSON.stringify(sO[sup]) !== JSON.stringify(sN[sup])) diffFound = true; });
 
-  html += `</tbody></table></div>`;
-  document.getElementById('modalBox').innerHTML = html;
-  document.getElementById('modalBg').style.display = 'flex';
+    if(diffFound) {
+      html += `<div style="margin-bottom:16px; border:1px solid #e2e8f0; padding:12px; border-radius:8px; background:#f8fafc;">
+                <b style="color:#0284c7; font-size:14px;">${dk}</b>
+                <table class="diff-table">
+                  <tr><th>Supplier</th><th>Old</th><th>New</th><th>Diff</th></tr>`;
+      allSups.forEach(sup => {
+        const o = sO[sup] || {t:0, u:0}, n = sN[sup] || {t:0, u:0};
+        if(JSON.stringify(o) !== JSON.stringify(n)) {
+          const dt = n.t - o.t, du = n.u - o.u;
+          html += `<tr>
+                    <td><b>${sup}</b></td>
+                    <td>${o.t}T / ${o.u}U</td>
+                    <td>${n.t}T / ${n.u}U</td>
+                    <td style="font-weight:bold; color:${du>0?'#16a34a':(du<0?'#dc2626':'#0f172a')}">${dt}T / ${du}U</td>
+                   </tr>`;
+        }
+      });
+      html += `</table></div>`;
+    }
+  });
+  document.getElementById("modalBox").innerHTML = html || '<div style="text-align:center; padding:20px; color:#64748b;">No changes found between files.</div>';
+  document.getElementById("modalBg").style.display = 'flex';
 });
 
-/* --- MINI GAME --- */
-function openGame() {
-  document.getElementById('gameModalBg').style.display = 'flex';
-}
-function spinSlot() {
-  const cars = [
-    { icon: '🚗', name: 'Mirage' },
-    { icon: '🚙', name: 'Xpander' },
-    { icon: '🛻', name: 'Triton' },
-    { icon: '🏎️', name: 'Montero' },
-    { icon: '⭐', name: 'WILD' }
-  ];
-  const cells = document.querySelectorAll('#slot-grid .slot-cell');
-  let picks = [];
-  cells.forEach(c => {
-    const pick = cars[Math.floor(Math.random() * cars.length)];
-    picks.push(pick.name);
-    c.innerHTML = `${pick.icon}<div class="car-label">${pick.name}</div>`;
-  });
-  const midRow = [picks[3], picks[4], picks[5]];
-  const msg = document.getElementById('gameMsg');
-  if (midRow[0] === midRow[1] && midRow[1] === midRow[2]) {
-    msg.innerText = `🎉 JACKPOT! 3x ${midRow[0]}!`;
-    msg.style.color = '#00ffd0';
-  } else {
-    msg.innerText = 'Try Again!';
-    msg.style.color = 'white';
+/* --- UTILS & GAME --- */
+async function copyModalToClipboard() {
+  const btn = document.getElementById('copyBtn');
+  const area = document.getElementById('captureArea');
+  btn.innerText = "Processing...";
+  try {
+    const canvas = await html2canvas(area, { scale: 2 });
+    canvas.toBlob(async blob => {
+      await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+      btn.innerText = "👍 COPIED";
+      setTimeout(() => btn.innerText = "📋 COPY IMAGE", 2000);
+    });
+  } catch(err) {
+    btn.innerText = "❌ ERROR";
+    setTimeout(() => btn.innerText = "📋 COPY IMAGE", 2000);
   }
+}
+
+function openGame() { document.getElementById('gameModalBg').style.display = 'flex'; }
+function spinSlot() {
+    const cells = document.querySelectorAll('.slot-cell');
+    const msg = document.getElementById('gameMsg');
+    let count = 0;
+    const cars = [{icon:'🚗',name:'Mirage'},{icon:'🚙',name:'Xpander'},{icon:'🚘',name:'Montero'},{icon:'⭐',name:'WILD'}];
+    msg.innerText = "Spinning...";
+    const inv = setInterval(() => {
+        cells.forEach(c => {
+            const p = cars[Math.floor(Math.random()*cars.length)];
+            c.innerHTML = `${p.icon}<div class="car-label">${p.name}</div>`;
+        });
+        if(++count > 15){
+            clearInterval(inv);
+            const res = Array.from(cells).map(c => c.innerText.split('\n')[0]);
+            msg.innerText = (res[3]==res[4] && res[4]==res[5]) ? "🎉 JACKPOT! 🎉" : "Try Again!";
+        }
+    }, 70);
 }
 </script>
 </body>
